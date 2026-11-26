@@ -13,7 +13,7 @@ function fila(doc, etiqueta, valor, x, y, width) {
 }
 
 /** Genera la Ficha de Embarazo: datos de la gesta + evolución (consultas obstétricas asociadas). Devuelve un Buffer. */
-function buildPregnancyPdf({ doctor, patient, pregnancy, records }) {
+function buildPregnancyPdf({ doctor, patient, pregnancy, records, fecha }) {
     return new Promise((resolve, reject) => {
         const doc = new PDFDocument({ size: 'A4', margin: MARGIN });
         const chunks = [];
@@ -23,8 +23,9 @@ function buildPregnancyPdf({ doctor, patient, pregnancy, records }) {
 
         let y = drawLetterhead(doc, doctor, MARGIN, MARGIN, 260);
         doc.fontSize(13).font('Helvetica-Bold').text('FICHA DE EMBARAZO', MARGIN, MARGIN, { width: WIDTH, align: 'right' });
-        doc.fontSize(9).font('Helvetica').text(`Gesta N° ${pregnancy.pregnancyNumber}`, MARGIN, MARGIN + 18, { width: WIDTH, align: 'right' });
-        y = Math.max(y, MARGIN + 40) + 15;
+        doc.fontSize(9).font('Helvetica').text(`Fecha: ${formatearFecha(fecha)}`, MARGIN, MARGIN + 18, { width: WIDTH, align: 'right' });
+        doc.fontSize(9).text(`Gesta N° ${pregnancy.pregnancyNumber}`, MARGIN, MARGIN + 32, { width: WIDTH, align: 'right' });
+        y = Math.max(y, MARGIN + 55) + 10;
 
         doc.moveTo(MARGIN, y).lineTo(MARGIN + WIDTH, y).stroke();
         y += 10;

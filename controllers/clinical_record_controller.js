@@ -4,11 +4,11 @@ const ClinicalRecordPdfService = require('./../services/clinical_record_pdf_serv
 const service = new ClinicalRecordService();
 const pdfService = new ClinicalRecordPdfService();
 
-/** Responde un PDF generado por `build(id, userId)`. */
+/** Responde un PDF generado por `build(id, userId, fecha)`. */
 function sendPdf(build) {
   return async (req, res, next) => {
     try {
-      const pdf = await build(req.params.id, req.user.sub);
+      const pdf = await build(req.params.id, req.user.sub, req.query.fecha);
       res.type('application/pdf').send(pdf);
     } catch (error) {
       next(error);
@@ -18,10 +18,10 @@ function sendPdf(build) {
 
 class ClinicalRecordController {
   constructor() {
-    this.prescriptionPdf = sendPdf((id, userId) => pdfService.prescription(id, userId));
-    this.ultrasoundPdf = sendPdf((id, userId) => pdfService.ultrasound(id, userId));
-    this.generalUltrasoundPdf = sendPdf((id, userId) => pdfService.generalUltrasound(id, userId));
-    this.labExamPdf = sendPdf((id, userId) => pdfService.labExam(id, userId));
+    this.prescriptionPdf = sendPdf((id, userId, fecha) => pdfService.prescription(id, userId, fecha));
+    this.ultrasoundPdf = sendPdf((id, userId, fecha) => pdfService.ultrasound(id, userId, fecha));
+    this.generalUltrasoundPdf = sendPdf((id, userId, fecha) => pdfService.generalUltrasound(id, userId, fecha));
+    this.labExamPdf = sendPdf((id, userId, fecha) => pdfService.labExam(id, userId, fecha));
   }
 
   async create(req, res, next) {

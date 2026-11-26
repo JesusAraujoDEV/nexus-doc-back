@@ -23,26 +23,26 @@ class ClinicalRecordPdfService {
     return ownership.record(id, userId, { include: PATIENT_AND_DOCTOR });
   }
 
-  async prescription(id, userId) {
+  async prescription(id, userId, fecha) {
     const record = await this.recordWithParties(id, userId);
-    return buildPrescriptionPdf({ doctor: record.doctor, patient: record.patient, record });
+    return buildPrescriptionPdf({ doctor: record.doctor, patient: record.patient, record, fecha });
   }
 
-  async ultrasound(id, userId) {
+  async ultrasound(id, userId, fecha) {
     const record = await this.recordWithParties(id, userId);
-    return buildUltrasoundPdf({ doctor: record.doctor, patient: record.patient, record });
+    return buildUltrasoundPdf({ doctor: record.doctor, patient: record.patient, record, fecha });
   }
 
-  async generalUltrasound(id, userId) {
+  async generalUltrasound(id, userId, fecha) {
     const record = await this.recordWithParties(id, userId);
     const generalUltrasounds = await generalUltrasoundService.findByRecord(id, userId);
-    return buildGeneralUltrasoundPdf({ doctor: record.doctor, patient: record.patient, record, generalUltrasounds });
+    return buildGeneralUltrasoundPdf({ doctor: record.doctor, patient: record.patient, record, generalUltrasounds, fecha });
   }
 
-  async labExam(id, userId) {
+  async labExam(id, userId, fecha) {
     const record = await this.recordWithParties(id, userId);
     const orders = await labExamOrderService.findByRecord(id, userId);
-    return buildLabExamPdf({ doctor: record.doctor, patient: record.patient, record, orders });
+    return buildLabExamPdf({ doctor: record.doctor, patient: record.patient, record, orders, fecha });
   }
 }
 

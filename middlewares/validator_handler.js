@@ -11,6 +11,7 @@ const FIELD_LABELS = {
   labOrders: 'los exámenes indicados',
   visitType: 'el tipo de consulta',
   visitDate: 'la fecha',
+  fecha: 'la fecha',
   firstName: 'el nombre',
   lastName: 'el apellido',
   cedula: 'la cédula',

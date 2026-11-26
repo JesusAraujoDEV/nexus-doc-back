@@ -101,13 +101,14 @@ class PregnancyService {
         return withComputed(pregnancy);
     }
 
-    async pdf(id, userId) {
+    async pdf(id, userId, fecha) {
         const pregnancy = await this.findOne(id, userId);
         return buildPregnancyPdf({
             doctor: pregnancy.doctor,
             patient: pregnancy.patient,
             pregnancy,
             records: pregnancy.clinicalRecords || [],
+            fecha,
         });
     }
 

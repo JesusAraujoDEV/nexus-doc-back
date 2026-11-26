@@ -31,7 +31,7 @@ class PregnancyController {
 
   async pdf(req, res, next) {
     try {
-      const pdf = await service.pdf(req.params.id, req.user.sub);
+      const pdf = await service.pdf(req.params.id, req.user.sub, req.query.fecha);
       res.type('application/pdf').send(pdf);
     } catch (error) {
       next(error);

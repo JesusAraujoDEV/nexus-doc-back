@@ -8,6 +8,7 @@ const {
   getByRecordSchema,
   getMedicalReportSchema,
 } = require('../schemas/medical_report_schema');
+const { pdfQuerySchema } = require('../schemas/pdf_query_schema');
 const MedicalReportController = require('../controllers/medical_report_controller');
 
 const router = express.Router();
@@ -34,6 +35,7 @@ router.get(
   authenticateJwt,
   checkRoles('DOCTOR'),
   validatorHandler(getMedicalReportSchema, 'params'),
+  validatorHandler(pdfQuerySchema, 'query'),
   (req, res, next) => controller.pdf(req, res, next)
 );
 

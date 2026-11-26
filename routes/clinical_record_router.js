@@ -11,6 +11,7 @@ const {
   medicationSuggestionsSchema,
   getCalendarRangeSchema,
 } = require('../schemas/clinical_record_schema');
+const { pdfQuerySchema } = require('../schemas/pdf_query_schema');
 const ClinicalRecordController = require('../controllers/clinical_record_controller');
 const ClinicalRecordSuggestionsController = require('../controllers/clinical_record_suggestions_controller');
 
@@ -88,6 +89,7 @@ router.get(
   authenticateJwt,
   checkRoles('DOCTOR'),
   validatorHandler(getClinicalRecordSchema, 'params'),
+  validatorHandler(pdfQuerySchema, 'query'),
   (req, res, next) => controller.prescriptionPdf(req, res, next)
 );
 
@@ -96,6 +98,7 @@ router.get(
   authenticateJwt,
   checkRoles('DOCTOR'),
   validatorHandler(getClinicalRecordSchema, 'params'),
+  validatorHandler(pdfQuerySchema, 'query'),
   (req, res, next) => controller.ultrasoundPdf(req, res, next)
 );
 
@@ -104,6 +107,7 @@ router.get(
   authenticateJwt,
   checkRoles('DOCTOR'),
   validatorHandler(getClinicalRecordSchema, 'params'),
+  validatorHandler(pdfQuerySchema, 'query'),
   (req, res, next) => controller.generalUltrasoundPdf(req, res, next)
 );
 
@@ -112,6 +116,7 @@ router.get(
   authenticateJwt,
   checkRoles('DOCTOR'),
   validatorHandler(getClinicalRecordSchema, 'params'),
+  validatorHandler(pdfQuerySchema, 'query'),
   (req, res, next) => controller.labExamPdf(req, res, next)
 );
 
