@@ -8,6 +8,7 @@ const {
   getPregnancySchema,
   getByPatientSchema,
 } = require('../schemas/pregnancy_schema');
+const { pdfQuerySchema } = require('../schemas/pdf_query_schema');
 const PregnancyController = require('../controllers/pregnancy_controller');
 
 const router = express.Router();
@@ -49,6 +50,7 @@ router.get(
   authenticateJwt,
   checkRoles('DOCTOR'),
   validatorHandler(getPregnancySchema, 'params'),
+  validatorHandler(pdfQuerySchema, 'query'),
   (req, res, next) => controller.pdf(req, res, next)
 );
 
