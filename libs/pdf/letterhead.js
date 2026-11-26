@@ -2,11 +2,22 @@ const path = require('path');
 
 const LOGO_PATH = path.join(__dirname, '..', '..', 'assets', 'logo.jpg');
 
-// El logo es un lienzo cuadrado (1024x1024) con harto margen en blanco alrededor
-// del isotipo real; a este tamaño (100x100) el texto ya no queda debajo del
-// dibujo. El logo ya trae el nombre y la especialidad escritos adentro, así
+// El logo es un lienzo cuadrado (1024x1024) con harto margen en blanco: el dibujo
+// real ocupa la franja x 6%–94%, y 37%–66%. Se recorta a esa franja para que el logo
+// se vea grande sin gastar alto en blanco. El logo ya trae nombre y especialidad, así
 // que abajo solo van los datos que NO están en la imagen (dirección, teléfonos, RIF/MPPS/CM).
-const LOGO_SIZE = 100;
+const CROP = { x: 0.06, y: 0.37, w: 0.88, h: 0.29 };
+const LOGO_MAX_WIDTH = 300;
+
+/** Dibuja solo la franja útil del logo con el ancho pedido. Devuelve el alto ocupado. */
+function drawLogo(doc, x, y, width) {
+    const scale = width / CROP.w;
+    const height = scale * CROP.h;
+    doc.save().rect(x, y, width, height).clip();
+    doc.image(LOGO_PATH, x - scale * CROP.x, y - scale * CROP.y, { width: scale });
+    doc.restore();
+    return height;
+}
 
 /** Escribe una línea y avanza Y según la altura REAL que ocupó (una dirección larga puede partirse en 2 renglones). */
 function linea(doc, texto, x, y, width) {
@@ -17,8 +28,7 @@ function linea(doc, texto, x, y, width) {
 /** Encabezado con logo + datos del médico. Devuelve la posición Y donde sigue el contenido. */
 function drawLetterhead(doc, doctor, x, y, width) {
     const letterhead = doctor.letterhead || {};
-    doc.image(LOGO_PATH, x, y, { width: Math.min(width, LOGO_SIZE) });
-    let textY = y + LOGO_SIZE + 8;
+    let textY = y + drawLogo(doc, x, y, Math.min(width, LOGO_MAX_WIDTH)) + 8;
     doc.fontSize(9).font('Helvetica');
     if (letterhead.address) textY = linea(doc, letterhead.address, x, textY, width);
     const telefonos = [doctor.phone, letterhead.secondaryPhone].filter(Boolean).join(', ');
