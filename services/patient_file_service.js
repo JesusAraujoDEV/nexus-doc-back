@@ -3,7 +3,7 @@ const sequelize = require('../libs/sequelize');
 const OwnershipService = require('./ownership_service');
 const TrashService = require('./trash_service');
 const { inspectUpload } = require('../libs/storage/file-inspect');
-const { putObject, getObjectStream } = require('../libs/storage/r2-client');
+const { putObject, getObjectStream } = require('../libs/storage/drive-client');
 
 const { models } = sequelize;
 const ownership = new OwnershipService();
@@ -21,9 +21,9 @@ class PatientFileService {
   async uploadToRecord(recordId, file, userId) {
     const record = await ownership.record(recordId, userId);
     const inspected = await inspectUpload(file);
-    // Clave opaca: no revela paciente ni nombre del archivo si el bucket se filtra.
-    const storageKey = `doctors/${record.doctorId}/${crypto.randomUUID()}.${inspected.ext}`;
-    await putObject(storageKey, inspected.buffer, inspected.mime);
+    // Nombre opaco en Drive: no revela paciente ni nombre original del archivo.
+    const driveName = `${crypto.randomUUID()}.${inspected.ext}`;
+    const storageKey = await putObject(driveName, inspected.buffer, inspected.mime);
 
     const created = await models.PatientFile.create({
       doctorId: record.doctorId,
@@ -71,7 +71,7 @@ class PatientFileService {
     return file;
   }
 
-  /** Borrado lógico: el objeto queda en R2 para poder restaurarlo. */
+  /** Borrado lógico: el archivo queda en Google Drive para poder restaurarlo. */
   async remove(id, userId) {
     const doctorId = await ownership.doctorIdFor(userId);
     const file = await models.PatientFile.findOne({ where: { id, doctorId } });

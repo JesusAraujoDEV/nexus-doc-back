@@ -41,7 +41,7 @@ const PatientFileSchema = {
     onUpdate: 'CASCADE',
     onDelete: 'CASCADE',
   },
-  // Clave del objeto en R2. Nunca se expone al cliente.
+  // ID del archivo en Google Drive. Nunca se expone al cliente.
   storageKey: {
     allowNull: false,
     type: DataTypes.STRING,
@@ -58,7 +58,7 @@ const PatientFileSchema = {
     type: DataTypes.INTEGER,
     field: 'size_bytes',
   },
-  // Sin URL pública: el bucket es privado y se descarga por el backend.
+  // Sin URL pública: los archivos se descargan siempre por el backend.
   fileUrl: {
     allowNull: true,
     type: DataTypes.STRING,

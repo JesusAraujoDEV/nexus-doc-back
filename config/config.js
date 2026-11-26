@@ -8,12 +8,12 @@ const config = {
   jwtSecret: process.env.JWT_SECRET,
   clientUrl: process.env.CLIENT_URL,
   backendUrl: process.env.BACKEND_URL,
-  // Cloudflare R2 (API compatible con S3). Bucket privado.
-  r2: {
-    accountId: process.env.R2_ACCOUNT_ID,
-    accessKeyId: process.env.R2_ACCESS_KEY_ID,
-    secretAccessKey: process.env.R2_SECRET_ACCESS_KEY,
-    bucket: process.env.R2_BUCKET,
+  // Google Drive (OAuth del administrador, scope drive.file). Carpeta privada.
+  googleDrive: {
+    clientId: process.env.GOOGLE_DRIVE_CLIENT_ID,
+    clientSecret: process.env.GOOGLE_DRIVE_CLIENT_SECRET,
+    refreshToken: process.env.GOOGLE_DRIVE_REFRESH_TOKEN,
+    folderId: process.env.GOOGLE_DRIVE_FOLDER_ID,
   },
   // Token largo y aleatorio que usa la laptop de la doctora para /api/legacy-sync.
   legacySyncToken: process.env.LEGACY_SYNC_TOKEN,
