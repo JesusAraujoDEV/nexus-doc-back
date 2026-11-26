@@ -35,7 +35,7 @@ const AppointmentReminderSchema = {
     allowNull: true,
     type: DataTypes.STRING(20),
   },
-  // enviado | omitido | error
+  // enviando | enviado | omitido | error
   status: {
     allowNull: false,
     type: DataTypes.STRING(20),

@@ -4,13 +4,12 @@ const { selectPatientPhone } = require('./phone');
 const { buildReminderMessage } = require('./reminder_template');
 const { mergeReminderCandidates } = require('./reminder_candidates');
 const { sendTextMessage } = require('./evolution_client');
+const { deliverReminder } = require('./reminder_delivery');
 
 const { models } = sequelize;
 
 const MIN_DELAY_MS = 5000;
 const MAX_DELAY_MS = 15000;
-const MAX_ERROR_LENGTH = 500;
-const OMITTED_PHONE_REASON = 'Sin teléfono celular venezolano válido';
 
 const APPOINTMENTS_SQL = `
   SELECT
@@ -63,21 +62,6 @@ function defaultSleep(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-function formatErrorDetail(err) {
-  const message = err && err.message ? err.message : String(err);
-  return message.slice(0, MAX_ERROR_LENGTH);
-}
-
-async function recordReminder(payload) {
-  try {
-    await models.AppointmentReminder.create(payload);
-    return true;
-  } catch (err) {
-    if (err && err.name === 'SequelizeUniqueConstraintError') return false;
-    throw err;
-  }
-}
-
 function incrementOutcome(summary, outcome) {
   if (outcome === 'enviado') summary.sent += 1;
   else if (outcome === 'omitido') summary.omitted += 1;
@@ -112,44 +96,6 @@ class WhatsappReminderService {
     return new Map(existing.map((row) => [row.patientId, row]));
   }
 
-  async recordOmitted(candidate, targetDate) {
-    await recordReminder({
-      patientId: candidate.patientId,
-      appointmentDate: targetDate,
-      source: candidate.source,
-      phone: null,
-      status: 'omitido',
-      errorDetail: OMITTED_PHONE_REASON,
-      sentAt: null,
-    });
-    return 'omitido';
-  }
-
-  async sendAndRecord(candidate, targetDate, sendText) {
-    const base = {
-      patientId: candidate.patientId,
-      appointmentDate: targetDate,
-      source: candidate.source,
-      phone: candidate.normalizedPhone,
-    };
-
-    try {
-      await sendText({ number: candidate.normalizedPhone, text: candidate.message });
-      await recordReminder({ ...base, status: 'enviado', errorDetail: null, sentAt: new Date() });
-      return 'enviado';
-    } catch (err) {
-      await recordReminder({ ...base, status: 'error', errorDetail: formatErrorDetail(err), sentAt: null });
-      return 'error';
-    }
-  }
-
-  async processCandidate(candidate, targetDate, sendText) {
-    if (!candidate.normalizedPhone) {
-      return this.recordOmitted(candidate, targetDate);
-    }
-    return this.sendAndRecord(candidate, targetDate, sendText);
-  }
-
   async sendPendingForDate(targetDate, deps = {}) {
     const sendText = deps.sendText || sendTextMessage;
     const sleep = deps.sleep || defaultSleep;
@@ -174,7 +120,7 @@ class WhatsappReminderService {
     for (const candidate of pending) {
       if (candidate.normalizedPhone && sentAttempts > 0) await sleep(randomDelayMs());
       if (candidate.normalizedPhone) sentAttempts += 1;
-      const outcome = await this.processCandidate(candidate, targetDate, sendText);
+      const outcome = await deliverReminder(candidate, targetDate, sendText);
       incrementOutcome(summary, outcome);
     }
 

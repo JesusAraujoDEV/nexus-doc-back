@@ -34,7 +34,7 @@ module.exports = {
         type: Sequelize.STRING(20),
         allowNull: true,
       },
-      // enviado | omitido | error
+      // enviando | enviado | omitido | error
       status: {
         type: Sequelize.STRING(20),
         allowNull: false,
