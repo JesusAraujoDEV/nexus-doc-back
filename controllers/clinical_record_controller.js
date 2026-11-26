@@ -1,8 +1,10 @@
 const ClinicalRecordService = require('./../services/clinical_record_service');
 const ClinicalRecordPdfService = require('./../services/clinical_record_pdf_service');
+const UpcomingScheduleService = require('./../services/upcoming_schedule_service');
 
 const service = new ClinicalRecordService();
 const pdfService = new ClinicalRecordPdfService();
+const upcomingService = new UpcomingScheduleService();
 
 /** Responde un PDF generado por `build(id, userId)`. */
 function sendPdf(build) {
@@ -46,6 +48,16 @@ class ClinicalRecordController {
     try {
       const { from, to } = req.query;
       const items = await service.findCalendarRangeByUser(req.user.sub, from, to);
+      res.json(items);
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  async upcoming(req, res, next) {
+    try {
+      const { from, to } = req.query;
+      const items = await upcomingService.findRangeByUser(req.user.sub, from, to);
       res.json(items);
     } catch (error) {
       next(error);

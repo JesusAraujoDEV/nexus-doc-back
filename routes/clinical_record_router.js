@@ -10,6 +10,7 @@ const {
   ultrasoundSuggestionsSchema,
   medicationSuggestionsSchema,
   getCalendarRangeSchema,
+  getUpcomingRangeSchema,
 } = require('../schemas/clinical_record_schema');
 const ClinicalRecordController = require('../controllers/clinical_record_controller');
 const ClinicalRecordSuggestionsController = require('../controllers/clinical_record_suggestions_controller');
@@ -48,6 +49,14 @@ router.get(
   checkRoles('DOCTOR'),
   validatorHandler(getCalendarRangeSchema, 'query'),
   (req, res, next) => controller.calendar(req, res, next)
+);
+
+router.get(
+  '/upcoming',
+  authenticateJwt,
+  checkRoles('DOCTOR'),
+  validatorHandler(getUpcomingRangeSchema, 'query'),
+  (req, res, next) => controller.upcoming(req, res, next)
 );
 
 router.post(

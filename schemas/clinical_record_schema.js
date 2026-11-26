@@ -115,6 +115,44 @@ const getCalendarRangeSchema = Joi.object({
   to: dateOnly.required(),
 });
 
+const MS_PER_DAY = 86_400_000;
+// Cubre años bisiestos y grillas de calendario completas (~1 año máximo).
+const MAX_UPCOMING_RANGE_DAYS = 370;
+
+function parseIsoDateUtc(value) {
+  const [year, month, day] = value.split('-').map(Number);
+  const date = new Date(Date.UTC(year, month - 1, day));
+  const isValid = date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day;
+  return isValid ? date : null;
+}
+
+function validateRealDate(value, helpers) {
+  if (!parseIsoDateUtc(value)) return helpers.error('any.invalid');
+  return value;
+}
+
+function validateUpcomingTo(value, helpers) {
+  const toDate = parseIsoDateUtc(value);
+  if (!toDate) return helpers.error('any.invalid');
+
+  const fromValue = helpers.state.ancestors[0]?.from;
+  if (typeof fromValue !== 'string') return value;
+
+  const fromDate = parseIsoDateUtc(fromValue);
+  if (!fromDate) return value;
+
+  const diffDays = (toDate.getTime() - fromDate.getTime()) / MS_PER_DAY;
+  if (diffDays < 0 || diffDays > MAX_UPCOMING_RANGE_DAYS) {
+    return helpers.error('any.invalid');
+  }
+  return value;
+}
+
+const getUpcomingRangeSchema = Joi.object({
+  from: dateOnly.required().custom(validateRealDate),
+  to: dateOnly.required().custom(validateUpcomingTo),
+});
+
 module.exports = {
   createClinicalRecordSchema,
   getClinicalRecordsByPatientSchema,
@@ -123,4 +161,5 @@ module.exports = {
   ultrasoundSuggestionsSchema,
   medicationSuggestionsSchema,
   getCalendarRangeSchema,
+  getUpcomingRangeSchema,
 };
