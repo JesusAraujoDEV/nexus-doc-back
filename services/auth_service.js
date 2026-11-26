@@ -21,6 +21,12 @@ class AuthService {
     return user;
   }
 
+  /** Token de 2 minutos que solo abre PDFs (va en la URL de la pestaña). */
+  signPdfToken(user) {
+    const payload = { sub: user.sub, role: user.role, scope: 'pdf' };
+    return { token: jwt.sign(payload, config.jwtSecret, { expiresIn: '2m' }) };
+  }
+
   signToken(user) {
     const payload = {
       sub: user.id,

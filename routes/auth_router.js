@@ -36,4 +36,10 @@ router.post(
   (req, res, next) => controller.changePassword(req, res, next)
 );
 
+router.post(
+  '/pdf-token',
+  authenticateJwt,
+  (req, res, next) => controller.pdfToken(req, res, next)
+);
+
 module.exports = router;

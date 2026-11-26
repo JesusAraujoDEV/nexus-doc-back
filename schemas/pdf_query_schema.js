@@ -15,6 +15,7 @@ function isValidCalendarDate(value, helpers) {
 
 const pdfQuerySchema = Joi.object({
   fecha: Joi.string().custom(isValidCalendarDate).optional(),
+  access: Joi.string().max(1000).optional(),
 });
 
 module.exports = { pdfQuerySchema };

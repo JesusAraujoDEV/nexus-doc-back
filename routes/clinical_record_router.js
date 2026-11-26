@@ -1,7 +1,7 @@
 const express = require('express');
 
 const validatorHandler = require('../middlewares/validator_handler');
-const { authenticateJwt, checkRoles } = require('../middlewares/auth_handler');
+const { authenticateJwt, authenticatePdf, checkRoles } = require('../middlewares/auth_handler');
 const {
   createClinicalRecordSchema,
   getClinicalRecordsByPatientSchema,
@@ -95,7 +95,7 @@ router.delete(
 
 router.get(
   '/:id/prescription-pdf',
-  authenticateJwt,
+  authenticatePdf,
   checkRoles('DOCTOR'),
   validatorHandler(getClinicalRecordSchema, 'params'),
   validatorHandler(pdfQuerySchema, 'query'),
@@ -104,7 +104,7 @@ router.get(
 
 router.get(
   '/:id/ultrasound-pdf',
-  authenticateJwt,
+  authenticatePdf,
   checkRoles('DOCTOR'),
   validatorHandler(getClinicalRecordSchema, 'params'),
   validatorHandler(pdfQuerySchema, 'query'),
@@ -113,7 +113,7 @@ router.get(
 
 router.get(
   '/:id/general-ultrasound-pdf',
-  authenticateJwt,
+  authenticatePdf,
   checkRoles('DOCTOR'),
   validatorHandler(getClinicalRecordSchema, 'params'),
   validatorHandler(pdfQuerySchema, 'query'),
@@ -122,7 +122,7 @@ router.get(
 
 router.get(
   '/:id/lab-exam-pdf',
-  authenticateJwt,
+  authenticatePdf,
   checkRoles('DOCTOR'),
   validatorHandler(getClinicalRecordSchema, 'params'),
   validatorHandler(pdfQuerySchema, 'query'),

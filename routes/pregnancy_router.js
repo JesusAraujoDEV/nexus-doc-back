@@ -1,7 +1,7 @@
 const express = require('express');
 
 const validatorHandler = require('../middlewares/validator_handler');
-const { authenticateJwt, checkRoles } = require('../middlewares/auth_handler');
+const { authenticateJwt, authenticatePdf, checkRoles } = require('../middlewares/auth_handler');
 const {
   createPregnancySchema,
   updatePregnancySchema,
@@ -47,7 +47,7 @@ router.get(
 
 router.get(
   '/:id/pdf',
-  authenticateJwt,
+  authenticatePdf,
   checkRoles('DOCTOR'),
   validatorHandler(getPregnancySchema, 'params'),
   validatorHandler(pdfQuerySchema, 'query'),

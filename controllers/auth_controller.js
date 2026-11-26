@@ -14,6 +14,14 @@ class AuthController {
     }
   }
 
+  pdfToken(req, res, next) {
+    try {
+      res.json(service.signPdfToken(req.user));
+    } catch (error) {
+      next(error);
+    }
+  }
+
   async register(req, res, next) {
     try {
       const body = req.body;

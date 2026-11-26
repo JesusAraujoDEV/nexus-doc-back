@@ -7,6 +7,8 @@ const options = {
 };
 
 const JwtStrategy = new Strategy(options, (payload, done) => {
+  // Los tokens de PDF (?access=) solo sirven en las rutas de PDF, nunca como sesión.
+  if (payload.scope) return done(null, false);
   return done(null, payload);
 });
 
