@@ -1,3 +1,4 @@
+const { sendNamedPdf } = require('../libs/pdf/pdf-filename');
 const MedicalReportService = require('../services/medical_report_service');
 const service = new MedicalReportService();
 
@@ -40,8 +41,7 @@ class MedicalReportController {
 
   async pdf(req, res, next) {
     try {
-      const pdf = await service.pdf(req.params.id, req.user.sub, req.query.fecha);
-      res.type('application/pdf').send(pdf);
+      sendNamedPdf(res, await service.pdf(req.params.id, req.user.sub, req.query.fecha));
     } catch (error) {
       next(error);
     }

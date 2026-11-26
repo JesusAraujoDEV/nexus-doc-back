@@ -5,6 +5,7 @@ const TrashService = require('./trash_service');
 const OwnershipService = require('./ownership_service');
 const { estimateLmpDate, dueDate, gestationalAgeToday, uncertainDateExplanation } = require('../libs/pregnancy-calc');
 const { buildPregnancyPdf } = require('../libs/pdf/pregnancy-pdf');
+const { pdfFilename } = require('../libs/pdf/pdf-filename');
 
 const { models } = sequelize;
 const trashService = new TrashService();
@@ -103,13 +104,14 @@ class PregnancyService {
 
     async pdf(id, userId, fecha) {
         const pregnancy = await this.findOne(id, userId);
-        return buildPregnancyPdf({
+        const pdf = await buildPregnancyPdf({
             doctor: pregnancy.doctor,
             patient: pregnancy.patient,
             pregnancy,
             records: pregnancy.clinicalRecords || [],
             fecha,
         });
+        return { pdf, filename: pdfFilename('control-embarazo', pregnancy.patient, fecha) };
     }
 
     async update(id, changes, userId) {

@@ -1,3 +1,4 @@
+const { sendNamedPdf } = require('../libs/pdf/pdf-filename');
 const ClinicalRecordService = require('./../services/clinical_record_service');
 const ClinicalRecordPdfService = require('./../services/clinical_record_pdf_service');
 const UpcomingScheduleService = require('./../services/upcoming_schedule_service');
@@ -10,8 +11,7 @@ const upcomingService = new UpcomingScheduleService();
 function sendPdf(build) {
   return async (req, res, next) => {
     try {
-      const pdf = await build(req.params.id, req.user.sub, req.query.fecha);
-      res.type('application/pdf').send(pdf);
+      sendNamedPdf(res, await build(req.params.id, req.user.sub, req.query.fecha));
     } catch (error) {
       next(error);
     }

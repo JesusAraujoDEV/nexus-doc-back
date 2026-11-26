@@ -14,6 +14,8 @@ const port = config.port || 3000;
 
 const whitelist = config.corsWhitelist;
 const corsOptions = {
+  // El front lee el nombre del PDF de este encabezado.
+  exposedHeaders: ['Content-Disposition'],
   origin: (origin, callback) => {
     if (whitelist.includes(origin) || !origin) {
       callback(null, true);

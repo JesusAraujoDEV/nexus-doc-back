@@ -1,3 +1,4 @@
+const { sendNamedPdf } = require('../libs/pdf/pdf-filename');
 const PregnancyService = require('./../services/pregnancy_service');
 const service = new PregnancyService();
 
@@ -31,8 +32,7 @@ class PregnancyController {
 
   async pdf(req, res, next) {
     try {
-      const pdf = await service.pdf(req.params.id, req.user.sub, req.query.fecha);
-      res.type('application/pdf').send(pdf);
+      sendNamedPdf(res, await service.pdf(req.params.id, req.user.sub, req.query.fecha));
     } catch (error) {
       next(error);
     }

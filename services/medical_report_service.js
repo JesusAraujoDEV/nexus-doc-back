@@ -1,6 +1,7 @@
 const sequelize = require('../libs/sequelize');
 const OwnershipService = require('./ownership_service');
 const { buildMedicalReportPdf } = require('../libs/pdf/medical-report-pdf');
+const { pdfFilename } = require('../libs/pdf/pdf-filename');
 
 const { models } = sequelize;
 const ownership = new OwnershipService();
@@ -63,7 +64,8 @@ class MedicalReportService {
 
   async pdf(id, userId, fecha) {
     const report = await this.findOne(id, userId);
-    return buildMedicalReportPdf({ doctor: report.doctor, patient: report.patient, report, fecha });
+    const pdf = await buildMedicalReportPdf({ doctor: report.doctor, patient: report.patient, report, fecha });
+    return { pdf, filename: pdfFilename(report.type || 'informe', report.patient, fecha || report.createdAt) };
   }
 }
 
