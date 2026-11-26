@@ -38,7 +38,7 @@ function buildConstancia(doc, y, { patient }) {
 }
 
 /** Genera el PDF de un Informe Médico o una Constancia. Devuelve un Buffer. */
-function buildMedicalReportPdf({ doctor, patient, report }) {
+function buildMedicalReportPdf({ doctor, patient, report, fecha }) {
     return new Promise((resolve, reject) => {
         const doc = new PDFDocument({ size: 'A4', margin: MARGIN });
         const chunks = [];
@@ -49,7 +49,7 @@ function buildMedicalReportPdf({ doctor, patient, report }) {
         let y = drawLetterhead(doc, doctor, MARGIN, MARGIN, 260);
         const titulo = report.type === 'constancia' ? 'CONSTANCIA MÉDICA' : (report.title || 'INFORME MÉDICO');
         doc.fontSize(13).font('Helvetica-Bold').text(titulo, MARGIN, MARGIN, { width: WIDTH, align: 'right' });
-        doc.fontSize(9).font('Helvetica').text(formatearFecha(report.createdAt), MARGIN, MARGIN + 18, { width: WIDTH, align: 'right' });
+        doc.fontSize(9).font('Helvetica').text(formatearFecha(fecha || report.createdAt), MARGIN, MARGIN + 18, { width: WIDTH, align: 'right' });
         y = Math.max(y, MARGIN + 40) + 15;
 
         doc.moveTo(MARGIN, y).lineTo(MARGIN + WIDTH, y).stroke();

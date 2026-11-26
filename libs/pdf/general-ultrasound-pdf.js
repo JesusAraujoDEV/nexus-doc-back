@@ -33,7 +33,7 @@ function drawSubTypeSection(doc, subType, findings, x, y, width) {
 }
 
 /** Genera el informe de "Ultrasonido general" de una consulta: una sección por subtipo con hallazgos guardados. Devuelve un Buffer. */
-function buildGeneralUltrasoundPdf({ doctor, patient, record, generalUltrasounds }) {
+function buildGeneralUltrasoundPdf({ doctor, patient, record, generalUltrasounds, fecha }) {
     return new Promise((resolve, reject) => {
         const doc = new PDFDocument({ size: 'A4', margin: MARGIN });
         const chunks = [];
@@ -43,7 +43,7 @@ function buildGeneralUltrasoundPdf({ doctor, patient, record, generalUltrasounds
 
         let y = drawLetterhead(doc, doctor, MARGIN, MARGIN, 260);
         doc.fontSize(13).font('Helvetica-Bold').text('ULTRASONIDO GENERAL', MARGIN, MARGIN, { width: WIDTH, align: 'right' });
-        doc.fontSize(9).font('Helvetica').text(`Fecha: ${formatearFecha(record.visitDate)}`, MARGIN, MARGIN + 18, { width: WIDTH, align: 'right' });
+        doc.fontSize(9).font('Helvetica').text(`Fecha: ${formatearFecha(fecha || record.visitDate)}`, MARGIN, MARGIN + 18, { width: WIDTH, align: 'right' });
         doc.fontSize(9).text(`Paciente: ${patient.firstName} ${patient.lastName}`, MARGIN, MARGIN + 32, { width: WIDTH, align: 'right' });
         y = Math.max(y, MARGIN + 55) + 10;
 

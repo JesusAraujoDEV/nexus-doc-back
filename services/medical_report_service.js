@@ -61,9 +61,9 @@ class MedicalReportService {
     return { id, deleted: true };
   }
 
-  async pdf(id, userId) {
+  async pdf(id, userId, fecha) {
     const report = await this.findOne(id, userId);
-    return buildMedicalReportPdf({ doctor: report.doctor, patient: report.patient, report });
+    return buildMedicalReportPdf({ doctor: report.doctor, patient: report.patient, report, fecha });
   }
 }
 
