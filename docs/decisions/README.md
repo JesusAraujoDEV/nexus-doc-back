@@ -45,4 +45,7 @@ Add new ADRs to this list with their status:
 
 | # | Title | Status |
 |---|-------|--------|
-| - | - | - |
+| 0001 | [Legacy MedDig import](0001-legacy-meddig-import.md) | Accepted |
+| 0002 | [Autorizar cada recurso por doctor dentro de los services](0002-autorizacion-por-doctor-en-services.md) | Accepted |
+| 0003 | [Sincronizar VRunner desde la laptop sin credenciales de base](0003-sincronizacion-laptop-sin-credenciales.md) | Accepted |
+| 0004 | [Guardar adjuntos de consultas en Google Drive con OAuth](0004-adjuntos-en-google-drive-oauth.md) | Accepted |
