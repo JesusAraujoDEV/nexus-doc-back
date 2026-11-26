@@ -16,6 +16,8 @@ const FIELD_LABELS = {
   lastName: 'el apellido',
   cedula: 'la cédula',
   phone: 'el teléfono',
+  from: 'la fecha de inicio',
+  to: 'la fecha de fin',
 };
 
 function friendlyMessage(detail) {
