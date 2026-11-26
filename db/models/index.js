@@ -19,6 +19,7 @@ const { GeneralUltrasound, GeneralUltrasoundSchema } = require('./general_ultras
 const { ReferringDoctor, ReferringDoctorSchema } = require('./referring_doctor_model');
 const { MedicalReport, MedicalReportSchema } = require('./medical_report_model');
 const { LegacySyncRun, LegacySyncRunSchema } = require('./legacy_sync_run_model');
+const { AppointmentReminder, AppointmentReminderSchema } = require('./appointment_reminder_model');
 
 function setupModels(sequelize) {
   User.init(UserSchema, User.config(sequelize));
@@ -42,6 +43,7 @@ function setupModels(sequelize) {
   ReferringDoctor.init(ReferringDoctorSchema, ReferringDoctor.config(sequelize));
   MedicalReport.init(MedicalReportSchema, MedicalReport.config(sequelize));
   LegacySyncRun.init(LegacySyncRunSchema, LegacySyncRun.config(sequelize));
+  AppointmentReminder.init(AppointmentReminderSchema, AppointmentReminder.config(sequelize));
 
   User.associate(sequelize.models);
   Doctor.associate(sequelize.models);
@@ -58,6 +60,7 @@ function setupModels(sequelize) {
   GeneralUltrasound.associate(sequelize.models);
   ReferringDoctor.associate(sequelize.models);
   MedicalReport.associate(sequelize.models);
+  AppointmentReminder.associate(sequelize.models);
 }
 
 module.exports = { setupModels };

@@ -7,6 +7,7 @@ const { config } = require('./config/config');
 const routerApi = require('./routes');
 const setupSwagger = require('./swagger');
 const { logErrors, errorHandler, ormErrorHandler, boomErrorHandler } = require('./middlewares/error_handler');
+const { startReminderScheduler } = require('./services/whatsapp/reminder_scheduler');
 
 const app = express();
 const port = config.port || 3000;
@@ -54,4 +55,7 @@ app.listen(port, () => {
   console.log(`config.isProd: ${config.isProd}`);
   // No loguear config.db_url: incluye la contraseña de la base.
   console.log(`Servidor escuchando en http://localhost:${port}`);
+  if (config.whatsappReminders.enabled) {
+    startReminderScheduler();
+  }
 });

@@ -178,6 +178,11 @@ class Patient extends Model {
       as: 'referredByDoctor',
       foreignKey: 'referred_by_doctor_id',
     });
+
+    this.hasMany(models.AppointmentReminder, {
+      as: 'appointmentReminders',
+      foreignKey: 'patient_id',
+    });
   }
 
   static config(sequelize) {
