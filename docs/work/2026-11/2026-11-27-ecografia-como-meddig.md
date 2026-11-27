@@ -20,3 +20,7 @@
 ## Verificación
 - Ensayo en seco: #7704 (Sugeil) queda D.B.P 85, Circ. Abd 300 mm - 34.1 sem, Circ. Cef 310, espesor 34, peso 2500 = original. #4903 OV-DER-M3 29.
 - Extractor corregido sobre CONSULTA_2021_oct produce los mismos valores que la corrección en BD.
+
+## Ajuste: sync falló por paciente creada a mano
+- La carga del backup del 27-11 frenó en "Pacientes nuevas": Alejandra Urbina (legacy 3073) ya existía, creada en NexusDoc ese mismo día con la misma cédula (`patients_cedula_key`). No se escribió nada.
+- `import-legacy-patients.js` solo miraba cédulas de pacientes importadas. Ahora, si la cédula ya está en una paciente creada en NexusDoc, le pone el `legacy_record_id` (no la duplica ni pisa sus datos) y sus consultas de VRunner caen en esa ficha. Ensayo: 0 nuevas, 1 enlazada.
