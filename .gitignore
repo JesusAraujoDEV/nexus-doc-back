@@ -148,3 +148,4 @@ dist
 .env.*
 !.env.example
 respaldo-*.json
+scripts/backups/

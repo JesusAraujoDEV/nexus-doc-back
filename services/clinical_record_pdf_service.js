@@ -35,7 +35,7 @@ class ClinicalRecordPdfService {
   }
 
   async ultrasound(id, userId, fecha) {
-    const record = await this.recordWithParties(id, userId);
+    const record = await ownership.record(id, userId, { include: [...PATIENT_AND_DOCTOR, { model: models.Pregnancy, as: 'pregnancy' }] });
     return this.named('ecografia', record, buildUltrasoundPdf({ doctor: record.doctor, patient: record.patient, record, fecha }), fecha);
   }
 

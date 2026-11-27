@@ -1,141 +1,149 @@
 const PDFDocument = require('pdfkit');
-const { drawLetterhead, drawSignatureBlock, formatearFecha } = require('./letterhead');
-const { agruparSecciones } = require('./ultrasound-sections');
+const { drawLetterhead, drawSignatureBlock } = require('./letterhead');
+const { fechaLarga, edadEnAnios, gestacion } = require('./ultrasound-format');
+const { layoutPara, valorDe, DOPPLER, OBSTETRICA, GINECOLOGICA } = require('./ultrasound-layout');
 
-const MARGIN = 40;
-const WIDTH = 515;
-const COLS = [MARGIN, MARGIN + 180, MARGIN + 360];
-const COL_WIDTH = 165;
+// Copia del formulario "Exploración por Ultrasonidos" de MedDig: encabezado con
+// "Tipo de Documento", fila Paciente | Antecedentes | Exámen físico, Exploración en
+// dos columnas + Doppler en cajas, y abajo Otros Hallazgos, IDx y Observaciones.
+const M = 30;
+const W = 535;
+const COLS = { a: M, b: M + 190, c: M + 360 };
+const ROW = 11.5;
 
-const ROW_HEIGHT = 15;
-const LABEL_WIDTH = 62;
-
-function header(doc, texto, x, y, width) {
-    doc.fontSize(10).font('Helvetica-Bold').text(texto, x, y, { width });
-    doc.moveTo(x, y + 14).lineTo(x + width, y + 14).stroke();
-    return y + 22;
+function titulo(doc, texto, x, y, width) {
+    doc.fillColor('black').fontSize(11).font('Helvetica-Bold').text(texto, x, y, { width, lineBreak: false });
+    doc.lineWidth(0.6).moveTo(x, y + 14).lineTo(x + width, y + 14).stroke();
+    return y + 19;
 }
 
-/**
- * Fila "etiqueta: valor" con dos columnas de posición fija (como el original: la
- * etiqueta siempre en la misma X, el valor arranca donde termina la más larga),
- * no texto corrido con continued:true - así todos los valores quedan alineados
- * en vertical y no se ven amontonados.
- */
-function fila(doc, etiqueta, valor, x, y, width, indent = 0, labelWidth = LABEL_WIDTH) {
-    if (valor === undefined || valor === null || valor === '') return y;
-    const alturaEtiqueta = doc.heightOfString(`${etiqueta}:`, { width: labelWidth });
-    const alturaValor = doc.heightOfString(String(valor), { width: width - indent - labelWidth });
-    doc.fontSize(8).font('Helvetica-Bold').text(`${etiqueta}:`, x + indent, y, { width: labelWidth });
-    doc.font('Helvetica').text(String(valor), x + indent + labelWidth, y, { width: width - indent - labelWidth });
-    return y + Math.max(ROW_HEIGHT, alturaEtiqueta, alturaValor) + 4;
+function texto(doc, s, x, y, width, { bold = false, size = 8 } = {}) {
+    doc.fontSize(size).font(bold ? 'Helvetica-Bold' : 'Helvetica').text(s, x, y, { width, height: ROW * 3, ellipsis: true });
+    return y + Math.max(ROW, doc.heightOfString(s, { width }) + 1.5);
 }
 
-function subtitulo(doc, texto, x, y, width) {
-    doc.fontSize(9).font('Helvetica-Bold').text(texto, x, y, { width });
-    return y + ROW_HEIGHT;
-}
-
-function drawExploracion(doc, s, x, y, width) {
-    y = header(doc, 'Exploración', x, y, width);
-    y = fila(doc, 'Transductor', s.transductor, x, y, width);
-    y += 4;
-    if (s.utero.length) {
-        y = subtitulo(doc, 'UTERO', x, y, width);
-        for (const [l, v] of s.utero) y = fila(doc, l, v, x, y, width, 16);
-        y += 4;
+/** Columna de "Etiqueta:  valor" con la etiqueta en negrita a ancho fijo, como el original. */
+function columna(doc, filas, eco, x, y, width, labelW) {
+    for (const fila of filas) {
+        if (!fila) { y += ROW * 0.6; continue; }
+        const [etiqueta, campo] = fila;
+        if (campo === null) { y = texto(doc, etiqueta, x, y, width, { bold: true, size: 8.5 }); continue; }
+        const valor = valorDe(eco, campo);
+        doc.fontSize(8).font('Helvetica-Bold').text(`${etiqueta}:`, x, y, { width: labelW, lineBreak: false });
+        y = valor === undefined ? y + ROW : texto(doc, valor, x + labelW, y, width - labelW);
     }
-    if (s.dimensiones.length) {
-        y = subtitulo(doc, 'Dimensiones', x, y, width);
-        for (const [l, v] of s.dimensiones) y = fila(doc, l, v, x, y, width, 16);
-        y += 4;
-    }
-    if (s.endometrio.length) {
-        y = subtitulo(doc, 'Endométrio', x, y, width);
-        for (const [l, v] of s.endometrio) y = fila(doc, l, v, x, y, width, 16);
-        y += 4;
-    }
-    y = fila(doc, 'F.S. Douglas', s.fsDouglas, x, y, width);
     return y;
 }
 
-function drawAnexos(doc, anexos, x, y, width) {
-    y = header(doc, 'Anexos', x, y, width);
-    y = fila(doc, 'Ovario D.', anexos.ovarioDer, x, y, width);
-    y = fila(doc, 'Ovario I.', anexos.ovarioIzq, x, y, width);
+function encabezado(doc, doctor, layout, fecha) {
+    const yLogo = drawLetterhead(doc, doctor, M, M, 250);
+    const x = COLS.c - 20;
+    const w = M + W - x;
+    doc.fontSize(15).font('Helvetica-Bold').text('Tipo de Documento :.', x, M + 6, { width: w });
+    doc.lineWidth(0.6).moveTo(x, M + 26).lineTo(x + w, M + 26).stroke();
+    doc.fontSize(10).text('EXPLORACION POR ULTRASONIDOS', x + 4, M + 36, { width: w });
+    doc.text(layout.subtitulo, x + 4, M + 50, { width: w });
+    doc.text(`Fecha:  ${fechaLarga(fecha)}`, x + 4, M + 78, { width: w });
+    return Math.max(yLogo, M + 100) + 8;
+}
+
+function paciente(doc, patient, { fum, embarazo }, fecha, y) {
+    let yy = titulo(doc, 'Paciente', COLS.a, y, 180);
+    const edad = edadEnAnios(patient.birthDate, fecha);
+    yy = texto(doc, `${patient.firstName} ${patient.lastName}${edad !== null ? ` / ${edad} Años` : ''}`, COLS.a, yy, 180);
+    yy = texto(doc, `C.I Nº  ${patient.cedula || 's/d'}`, COLS.a, yy, 180);
+    const g = embarazo ? gestacion(fum, fecha) : null;
+    if (fum) yy = texto(doc, `F.U.M        ${fechaLarga(fum)}`, COLS.a, yy, 180, { bold: true });
+    if (g) {
+        yy = texto(doc, `F.P. Parto:  Entre el: ${g.fppDesde} y ${g.fppHasta}`, COLS.a, yy + 2, 185, { bold: true });
+        yy = texto(doc, `Edad Gest:  ${g.semanas} Semanas  y ${g.dias} dias`, COLS.a, yy + 2, 180, { bold: true });
+    }
+    return yy;
+}
+
+function antecedentes(doc, patient, y) {
+    let yy = titulo(doc, 'Antecedentes Gin-Obst y Qx', COLS.b, y, 160);
+    const g = patient.medicalBackground?.antecedentesGinecoObs || {};
+    const n = (v) => (v === undefined || v === null ? 0 : v);
+    for (const [l, v] of [['Nº Gest.', g.gestas], ['Nº Partos.', g.partos], ['Nº Cesárea.', g.cesareas], ['Nº Abortos.', g.abortos]]) {
+        doc.fontSize(7.5).font('Helvetica').text(`${l} ${n(v)}`, COLS.b, yy, { width: 160 });
+        yy += 9;
+    }
+    return yy;
+}
+
+function caja(doc, x, y, w, valor) {
+    doc.lineWidth(0.6).rect(x, y - 3, w, 15).stroke();
+    if (valor !== undefined) doc.fontSize(7).font('Helvetica').text(valor, x + 2, y, { width: w - 4, lineBreak: false, ellipsis: true });
+}
+
+function doppler(doc, eco, y) {
+    const x = COLS.c;
+    const w = M + W - x;
+    y = titulo(doc, 'Doppler', x, y, w) + 3;
+    for (const fila of DOPPLER) {
+        if (typeof fila === 'string') { doc.fontSize(8.5).font('Helvetica-Bold').text(fila, x, y); y += 14; continue; }
+        const ancho = w / fila.length;
+        fila.forEach(([etiqueta, clave], i) => {
+            const cx = x + i * ancho;
+            const labelW = Math.min(doc.fontSize(7.5).widthOfString(etiqueta) + 4, ancho - 30);
+            doc.font('Helvetica').text(etiqueta, cx, y, { width: labelW, lineBreak: false });
+            caja(doc, cx + labelW, y, ancho - labelW - 4, valorDe(eco, clave));
+        });
+        y += 19;
+    }
     return y;
 }
 
-/** Genera el informe de "Exploración por Ultrasonidos" de una consulta, con el mismo formato de 3 columnas que MedDig. Devuelve un Buffer. */
+function bloque(doc, nombre, contenido, y) {
+    y = titulo(doc, nombre, M, y, W);
+    if (contenido) y = texto(doc, contenido, M, y - 2, W);
+    return y + 6;
+}
+
+/** Genera el informe de "Exploración por Ultrasonidos" de una consulta. Devuelve un Buffer. */
 function buildUltrasoundPdf({ doctor, patient, record, fecha }) {
     return new Promise((resolve, reject) => {
-        const doc = new PDFDocument({ size: 'A4', margin: MARGIN });
+        const doc = new PDFDocument({ size: 'A4', margin: 0 });
         const chunks = [];
         doc.on('data', (c) => chunks.push(c));
         doc.on('end', () => resolve(Buffer.concat(chunks)));
         doc.on('error', reject);
 
-        let y = drawLetterhead(doc, doctor, MARGIN, MARGIN, 260);
-        doc.fontSize(13).font('Helvetica-Bold').text('EXPLORACIÓN POR ULTRASONIDOS', MARGIN, MARGIN, { width: WIDTH, align: 'right' });
-        doc.fontSize(9).font('Helvetica').text(`Fecha: ${formatearFecha(fecha || record.visitDate)}`, MARGIN, MARGIN + 18, { width: WIDTH, align: 'right' });
-        y = Math.max(y, MARGIN + 40) + 15;
+        const eco = record.ultrasoundFindings || {};
+        const dia = fecha || record.visitDate;
+        const layout = layoutPara(eco);
+        let y = encabezado(doc, doctor, layout, dia);
+        titulo(doc, 'Exámen físico', COLS.c, y, M + W - COLS.c);
+        const fum = eco.FUM || record.pregnancy?.lmpDate;
+        y = Math.max(paciente(doc, patient, { fum, embarazo: layout !== GINECOLOGICA }, dia, y), antecedentes(doc, patient, y)) + 12;
 
-        const s = agruparSecciones(record.ultrasoundFindings || {}, patient);
+        const yTop = titulo(doc, 'Exploración', M, y, COLS.c - M - 15) + 4;
+        const izq = columna(doc, layout.izquierda, eco, COLS.a, yTop, 185, 68);
+        const centro = columna(doc, layout.centro, eco, COLS.b, yTop, 160, 72);
+        const dop = layout === OBSTETRICA ? doppler(doc, eco, y) : bloqueLateral(doc, eco, y);
+        y = Math.max(izq, centro, dop) + 10;
 
-        let yFila1 = header(doc, 'Paciente', COLS[0], y, COL_WIDTH);
-        for (const [l, v] of s.paciente) yFila1 = fila(doc, l, v, COLS[0], yFila1, COL_WIDTH);
+        if (layout === OBSTETRICA) y = bloque(doc, 'Otros Hallazgos y/o Doppler', eco['O-HALL-DOP'], y);
+        y = bloque(doc, 'IDx:', impresion(record, eco), y);
+        bloque(doc, 'Observaciones y Recomendaciones:', eco.OBS || eco['FS-OTROS'], y);
 
-        let yFila1b = header(doc, 'Antecedentes Gin-Obst y Qx', COLS[1], y, COL_WIDTH);
-        for (const [l, v] of s.antecedentes) yFila1b = fila(doc, l, v, COLS[1], yFila1b, COL_WIDTH);
-
-        const yFila1c = header(doc, 'Exámen físico', COLS[2], y, COL_WIDTH);
-
-        y = Math.max(yFila1, yFila1b, yFila1c) + 10;
-        doc.moveTo(MARGIN, y).lineTo(MARGIN + WIDTH, y).stroke();
-        y += 12;
-
-        const yExploracion = drawExploracion(doc, s.exploracion, COLS[0], y, COL_WIDTH);
-        const yAnexos = drawAnexos(doc, s.anexos, COLS[1], y, COL_WIDTH);
-        let yOtros = header(doc, 'Otros Hallazgos y/o DOPPLER', COLS[2], y, COL_WIDTH);
-        if (s.otrosHallazgos) {
-            doc.fontSize(8).font('Helvetica').text(s.otrosHallazgos, COLS[2], yOtros, { width: COL_WIDTH });
-            yOtros = doc.y;
-        }
-
-        y = Math.max(yExploracion, yAnexos, yOtros) + 10;
-        y = fila(doc, 'IDx', s.idx, MARGIN, y, WIDTH) + 10;
-
-        if (Object.keys(record.ultrasoundFindings || {}).length) {
-            doc.moveTo(MARGIN, y).lineTo(MARGIN + WIDTH, y).stroke();
-            y += 6;
-            const resumen = s.transductorTexto
-                ? `ECOGRAFIA ${String(s.transductorTexto).toUpperCase()} CON LOS CARACTERES ANTES DESCRITOS`
-                : 'ECOGRAFIA CON LOS CARACTERES ANTES DESCRITOS';
-            doc.fontSize(8).font('Helvetica').fillColor('#1a3a8f').text(resumen, MARGIN, y, { width: WIDTH });
-            doc.fillColor('black');
-            y = doc.y + 10;
-        }
-
-        y = header(doc, 'Observaciones y Recomendaciones', MARGIN, y, WIDTH);
-        if (s.observaciones) {
-            doc.fontSize(8).font('Helvetica').text(s.observaciones, MARGIN, y, { width: WIDTH });
-            y = doc.y + 8;
-        }
-
-        if (s.adicionales.length) {
-            y = header(doc, 'Datos adicionales', MARGIN, y + 4, WIDTH);
-            for (const [l, v] of s.adicionales) y = fila(doc, l, v, MARGIN, y, WIDTH, 0, 180);
-        }
-
-        if (!Object.keys(record.ultrasoundFindings || {}).length) {
-            doc.fontSize(9).font('Helvetica-Oblique').text('Sin hallazgos registrados.', MARGIN, y);
-        }
-
-        // Espacio en blanco para firma/sello a mano, abajo a la derecha, como en el informe original.
-        drawSignatureBlock(doc, doctor, MARGIN + WIDTH - 220, 740, 220);
-
+        drawSignatureBlock(doc, doctor, M + W - 250, 770, 220);
         doc.end();
     });
+}
+
+/** Impresión diagnóstica: la de MedDig (IDXS-X-C) manda; si no, la del eco o el diagnóstico. */
+function impresion(record, eco) {
+    const lista = record.diagnosticImpressions || [];
+    return lista.length ? lista.join(', ') : (eco['IDX-FET-TXT'] || record.diagnosis || null);
+}
+
+/** En la ginecológica la tercera columna son los "Otros Hallazgos" (no hay Doppler fetal). */
+function bloqueLateral(doc, eco, y) {
+    const x = COLS.c;
+    y = titulo(doc, 'Otros Hallazgos y/o Doppler', x, y, M + W - x) + 4;
+    return eco['O-HALL-DOP'] ? texto(doc, eco['O-HALL-DOP'], x, y, M + W - x) : y;
 }
 
 module.exports = { buildUltrasoundPdf };

@@ -8,7 +8,7 @@ const CUT_X = 421;
 const TOP = 30;
 
 /** Una columna del récipe (se dibuja dos veces: "R.p." para farmacia, "Indicaciones" para la paciente). */
-function drawColumn(doc, { titulo, doctor, patient, record, fecha, x }) {
+function drawColumn(doc, { titulo, doctor, patient, record, fecha, x, conPosologia }) {
     let y = drawLetterhead(doc, doctor, x, TOP, COL_WIDTH);
     doc.fontSize(11).font('Helvetica-BoldOblique').text(`${titulo}:`, x, y);
     y += 20;
@@ -21,7 +21,8 @@ function drawColumn(doc, { titulo, doctor, patient, record, fecha, x }) {
     for (const item of record.recipeItems || []) {
         doc.font('Helvetica-Bold').text(`- (${item.nombre || 'Indicación'})`, x, y, { width: COL_WIDTH });
         y += 12;
-        if (item.posologia) {
+        // R.p. (lo que va a la farmacia) lleva solo el nombre; la posología va en Indicaciones.
+        if (conPosologia && item.posologia) {
             doc.font('Helvetica').text(item.posologia, x, y, { width: COL_WIDTH });
             y += doc.heightOfString(item.posologia, { width: COL_WIDTH }) + 4;
         } else {
@@ -48,8 +49,8 @@ function buildPrescriptionPdf({ doctor, patient, record, fecha }) {
         doc.on('error', reject);
 
         doc.save().dash(4, { space: 4 }).moveTo(CUT_X, 20).lineTo(CUT_X, 575).stroke('#bbbbbb').restore();
-        drawColumn(doc, { titulo: 'R.p.', doctor, patient, record, fecha, x: COL_X[0] });
-        drawColumn(doc, { titulo: 'Indicaciones', doctor, patient, record, fecha, x: COL_X[1] });
+        drawColumn(doc, { titulo: 'R.p.', doctor, patient, record, fecha, x: COL_X[0], conPosologia: false });
+        drawColumn(doc, { titulo: 'Indicaciones', doctor, patient, record, fecha, x: COL_X[1], conPosologia: true });
 
         doc.end();
     });
